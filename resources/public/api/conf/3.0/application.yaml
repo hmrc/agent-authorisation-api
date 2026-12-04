@@ -235,13 +235,25 @@ components:
       properties:
         agentAuthorised:
           type: boolean
-          description: Whether the agency has a relationship with the client for the requested service.
+          description: >-
+            Whether the agency has a relationship with the client for the
+            requested service. When false, userAssigned and agentType are not
+            returned.
         userAssigned:
           type: boolean
-          description: Whether the calling agent user is assigned to the client. Present only when agentAuthorised is true.
+          description: >-
+            Whether the calling agent user is assigned to the client. Present
+            only when agentAuthorised is true. This is always true when
+            agentType is mtdSignup.
         agentType:
           type: string
-          description: The MTD-IT relationship type. Present only for an authorised MTD-IT relationship.
+          description: >-
+            The resolved MTD-IT relationship type. Present only for an
+            authorised MTD-IT relationship. main represents an HMRC-MTD-IT
+            relationship, supporting represents an HMRC-MTD-IT-SUPP
+            relationship, and mtdSignup represents a legacy IR-SA relationship
+            used for MTD signup. The API checks these relationship types in
+            that order and returns the first authorised type.
           enum:
             - main
             - supporting
@@ -926,6 +938,8 @@ paths:
       description: >-
         Checks whether the calling agency has a relationship with the client and,
         when it does, whether the calling agent user is assigned to the client.
+        For MTD-IT, the response also identifies whether the relationship is
+        main, supporting, or a legacy MTD signup relationship.
       operationId: checkRelationshipV3
       security:
         - userRestricted:
@@ -943,15 +957,25 @@ paths:
               schema:
                 $ref: '#/components/schemas/CheckRelationshipResponse'
               examples:
-                assigned:
+                assignedNonMtdIt:
                   value:
                     agentAuthorised: true
                     userAssigned: true
+                assignedMtdItMain:
+                  value:
+                    agentAuthorised: true
+                    userAssigned: true
+                    agentType: main
                 unassignedMtdItSupporting:
                   value:
                     agentAuthorised: true
                     userAssigned: false
                     agentType: supporting
+                assignedMtdSignup:
+                  value:
+                    agentAuthorised: true
+                    userAssigned: true
+                    agentType: mtdSignup
                 noRelationship:
                   value:
                     agentAuthorised: false
