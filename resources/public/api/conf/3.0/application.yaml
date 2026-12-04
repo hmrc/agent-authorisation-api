@@ -248,12 +248,13 @@ components:
         agentType:
           type: string
           description: >-
-            The resolved MTD-IT relationship type. Present only for an
-            authorised MTD-IT relationship. main represents an HMRC-MTD-IT
-            relationship, supporting represents an HMRC-MTD-IT-SUPP
-            relationship, and mtdSignup represents a legacy IR-SA relationship
-            used for MTD signup. The API checks these relationship types in
-            that order and returns the first authorised type.
+            The type of Income Tax relationship. Present only when the agency
+            is authorised for Making Tax Digital for Income Tax. main means the
+            agency acts as the client's main agent and supporting means it acts
+            as a supporting agent; both apply when the client is already signed
+            up to Income Tax Self Assessment (ITSA). mtdSignup means the agency
+            can sign the client up to ITSA. The API checks these relationship
+            types in that order and returns the first authorised type.
           enum:
             - main
             - supporting
@@ -938,8 +939,9 @@ paths:
       description: >-
         Checks whether the calling agency has a relationship with the client and,
         when it does, whether the calling agent user is assigned to the client.
-        For MTD-IT, the response also identifies whether the relationship is
-        main, supporting, or a legacy MTD signup relationship.
+        For Making Tax Digital for Income Tax, the response also identifies
+        whether the agency acts as the client's main or supporting agent, or
+        can sign the client up to Income Tax Self Assessment (ITSA).
       operationId: checkRelationshipV3
       security:
         - userRestricted:
@@ -961,12 +963,12 @@ paths:
                   value:
                     agentAuthorised: true
                     userAssigned: true
-                assignedMtdItMain:
+                assignedItsaMain:
                   value:
                     agentAuthorised: true
                     userAssigned: true
                     agentType: main
-                unassignedMtdItSupporting:
+                unassignedItsaSupporting:
                   value:
                     agentAuthorised: true
                     userAssigned: false
