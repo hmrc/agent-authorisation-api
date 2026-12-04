@@ -251,10 +251,11 @@ components:
             The type of Income Tax relationship. Present only when the agency
             is authorised for Making Tax Digital for Income Tax. main means the
             agency acts as the client's main agent and supporting means it acts
-            as a supporting agent; both apply when the client is already signed
-            up to Income Tax Self Assessment (ITSA). mtdSignup means the agency
-            can sign the client up to ITSA. The API checks these relationship
-            types in that order and returns the first authorised type.
+            as a supporting agent; both apply only when the client is already
+            signed up to Income Tax Self Assessment (ITSA). mtdSignup means the
+            agency can sign the client up to ITSA. The API checks these
+            relationship types in that order and returns the first authorised
+            type.
           enum:
             - main
             - supporting
