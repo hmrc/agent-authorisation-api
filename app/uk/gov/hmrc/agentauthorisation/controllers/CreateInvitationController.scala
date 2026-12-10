@@ -50,7 +50,7 @@ class CreateInvitationController @Inject() (
       .fold(
         errorResponse => {
           Logger(getClass).warn(s"Payload failed validation: $errorResponse")
-          Future successful errorResponse.toResult
+          Future successful errorResponse.toResult(using request)
         },
         payload =>
           createInvitationService.createInvitation(request.arn, payload)(using request).map {
@@ -58,17 +58,17 @@ class CreateInvitationController @Inject() (
               NoContent
                 .withHeaders(LOCATION -> routes.GetInvitationsController.getInvitationApi(request.arn, invitationId).url)
             case Left(errorResponse @ DuplicateAuthorisationRequest(invitationId)) =>
-              errorResponse.toResult
+              errorResponse.toResult(using request)
                 .withHeaders(
                   LOCATION -> routes.GetInvitationsController.getInvitationApi(request.arn, invitationId).url
                 )
             case Left(errorResponse: ApiErrorResponse) =>
-              errorResponse.toResult
+              errorResponse.toResult(using request)
           }
       )
 
   private def createInvitationV3(request: AuthorisedAgentRequest[AnyContent]): Future[Result] =
     createInvitationV3Service.createInvitation(request.arn, request.body.asJson)(using request).map {
       case Right(invitationId) => Created(Json.toJson(CreateInvitationV3Response(invitationId.value)))
-      case Left(error)         => error.toResult
+      case Left(error)         => error.toResult(using request)
     }

@@ -246,7 +246,7 @@ class CreateInvitationControllerISpec extends BaseISpec {
           authorisedAsValidAgent(request.withJsonBody(jsonBodyClientIdNotMatchService), arn.value)
         ).futureValue
       status(result) shouldBe 400
-      result shouldBe ClientIdDoesNotMatchService.toResult
+      result shouldBe ClientIdDoesNotMatchService.toResult(using request)
     }
 
     "return 403 ALREADY_PROCESSING when lock cannot be acquired" in {

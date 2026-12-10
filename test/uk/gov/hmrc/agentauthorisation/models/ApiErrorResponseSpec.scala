@@ -17,6 +17,7 @@
 package uk.gov.hmrc.agentauthorisation.models
 
 import play.api.libs.json.Json
+import play.api.test.FakeRequest
 import uk.gov.hmrc.agentauthorisation.models.Service.{ItsaMain, ItsaSupp, Vat}
 import uk.gov.hmrc.agentauthorisation.support.BaseSpec
 
@@ -129,8 +130,8 @@ class ApiErrorResponseSpec extends BaseSpec {
     }
 
     "convert to result" in {
-      val result = StandardInternalServerError.toResult
-      result.header.status shouldBe 500
+      val result = StandardInternalServerError.toResult(using FakeRequest())
+      result.header.status.shouldBe(500)
     }
   }
 }

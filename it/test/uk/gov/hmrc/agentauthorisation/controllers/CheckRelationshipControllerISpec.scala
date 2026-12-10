@@ -124,7 +124,7 @@ class CheckRelationshipControllerISpec extends BaseISpec {
         val result =
           checkRelationshipApi(authorisedAsValidAgent(request.withJsonBody(jsonBodyITSA), arn.value)).futureValue
         status(result) shouldBe 404
-        result shouldBe RelationshipNotFound.toResult
+        result shouldBe RelationshipNotFound.toResult(using request)
       }
 
       "return 404 when the relationship is not found for VAT" in {
@@ -137,7 +137,7 @@ class CheckRelationshipControllerISpec extends BaseISpec {
         val result =
           checkRelationshipApi(authorisedAsValidAgent(request.withJsonBody(jsonBodyVAT), arn.value)).futureValue
         status(result) shouldBe 404
-        result shouldBe RelationshipNotFound.toResult
+        result shouldBe RelationshipNotFound.toResult(using request)
       }
 
       "return 400 SERVICE_NOT_SUPPORTED when the service is not supported" in {
@@ -151,7 +151,7 @@ class CheckRelationshipControllerISpec extends BaseISpec {
           ).futureValue
 
         status(result) shouldBe 400
-        result shouldBe UnsupportedService.toResult
+        result shouldBe UnsupportedService.toResult(using request)
       }
 
       "return 400 CLIENT_ID_FORMAT_INVALID when the clientId has an invalid format for ITSA" in {
@@ -165,7 +165,7 @@ class CheckRelationshipControllerISpec extends BaseISpec {
           ).futureValue
 
         status(result) shouldBe 400
-        result shouldBe ClientIdInvalidFormat.toResult
+        result shouldBe ClientIdInvalidFormat.toResult(using request)
 
       }
 
@@ -180,7 +180,7 @@ class CheckRelationshipControllerISpec extends BaseISpec {
           ).futureValue
 
         status(result) shouldBe 400
-        result shouldBe ClientIdInvalidFormat.toResult
+        result shouldBe ClientIdInvalidFormat.toResult(using request)
       }
 
       "return 400 POSTCODE_FORMAT_INVALID when the postcode has an invalid format" in {
@@ -194,7 +194,7 @@ class CheckRelationshipControllerISpec extends BaseISpec {
           ).futureValue
 
         status(result) shouldBe 400
-        result shouldBe PostcodeFormatInvalid.toResult
+        result shouldBe PostcodeFormatInvalid.toResult(using request)
 
       }
 
@@ -209,7 +209,7 @@ class CheckRelationshipControllerISpec extends BaseISpec {
           ).futureValue
 
         status(result) shouldBe 400
-        result shouldBe VatRegDateFormatInvalid.toResult
+        result shouldBe VatRegDateFormatInvalid.toResult(using request)
 
       }
 
@@ -224,7 +224,7 @@ class CheckRelationshipControllerISpec extends BaseISpec {
           ).futureValue
 
         status(result) shouldBe 400
-        result shouldBe ClientIdDoesNotMatchService.toResult
+        result shouldBe ClientIdDoesNotMatchService.toResult(using request)
 
       }
 
@@ -239,7 +239,7 @@ class CheckRelationshipControllerISpec extends BaseISpec {
           ).futureValue
 
         status(result) shouldBe 400
-        result shouldBe ClientIdDoesNotMatchService.toResult
+        result shouldBe ClientIdDoesNotMatchService.toResult(using request)
       }
 
       "return 403 NOT_AN_AGENT when the logged in user is not have an HMRC-AS-AGENT enrolment" in {
@@ -247,7 +247,7 @@ class CheckRelationshipControllerISpec extends BaseISpec {
         val result = checkRelationshipApi(request.withJsonBody(jsonBodyITSA)).futureValue
 
         status(result) shouldBe 403
-        result shouldBe NotAnAgent.toResult
+        result shouldBe NotAnAgent.toResult(using request)
       }
 
     }

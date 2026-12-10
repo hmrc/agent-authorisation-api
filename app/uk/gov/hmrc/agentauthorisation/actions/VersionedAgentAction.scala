@@ -54,7 +54,7 @@ class VersionedAgentAction @Inject() (
       .async: request =>
         request.apiVersion match
           case ApiVersion.V1V2 if appConfig.v3Enabled => Future.successful(NotAcceptable(versionWarning(ApiVersion.V3)))
-          case ApiVersion.V1V2                        => Future.successful(StandardNotFound.toResult)
+          case ApiVersion.V1V2                        => Future.successful(StandardNotFound.toResult(using request))
           case ApiVersion.V3                          => authorisedAgentAction(requestedArn).invokeBlock(request, v3)
 
   def v1V2Only(requestedArn: Arn)(
@@ -75,5 +75,5 @@ class VersionedAgentAction @Inject() (
       .async: request =>
         request.apiVersion match
           case ApiVersion.V1V2 if appConfig.v3Enabled => Future.successful(NotAcceptable(versionWarning(ApiVersion.V3)))
-          case ApiVersion.V1V2                        => Future.successful(StandardNotFound.toResult)
+          case ApiVersion.V1V2                        => Future.successful(StandardNotFound.toResult(using request))
           case ApiVersion.V3                          => authorisedAgentAction.withUserId(requestedArn).invokeBlock(request, v3)

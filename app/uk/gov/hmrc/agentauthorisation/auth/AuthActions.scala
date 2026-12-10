@@ -17,7 +17,7 @@
 package uk.gov.hmrc.agentauthorisation.auth
 
 import play.api.Logger
-import play.api.mvc.{Request, Result}
+import play.api.mvc.{Request,RequestHeader, Result}
 import uk.gov.hmrc.agentauthorisation.models._
 import uk.gov.hmrc.agentauthorisation.models.Arn
 import uk.gov.hmrc.auth.core.AuthProvider.GovernmentGateway
@@ -131,12 +131,12 @@ trait AuthActions extends AuthorisedFunctions {
   )(using ec: ExecutionContext, request: Request[A]): Future[Result] =
     authorisedAgentArn.flatMap {
       case Right(arn) => body(arn)
-      case Left(error) => Future.successful(error.toResult)
+      case Left(error) => Future.successful(error.toResult(using request))
     }
 
-  protected def validateArnInRequest(requestedArn: Arn)(block: => Future[Result])(using arn: Arn): Future[Result] =
+  protected def validateArnInRequest(requestedArn: Arn)(block: => Future[Result])(using arn: Arn, request: RequestHeader): Future[Result] =
     if (requestedArn != arn) {
       Logger(getClass).warn(s"Requested Arn ${requestedArn.value} does not match to logged in Arn")
-      Future successful NoPermissionOnAgency.toResult
+      Future successful NoPermissionOnAgency.toResult(using request)
     } else block
 }

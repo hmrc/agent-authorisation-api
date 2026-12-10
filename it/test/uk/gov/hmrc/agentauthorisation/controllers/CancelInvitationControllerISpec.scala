@@ -17,6 +17,7 @@
 package uk.gov.hmrc.agentauthorisation.controllers
 
 import play.api.test.FakeRequest
+
 import uk.gov.hmrc.agentauthorisation.models._
 import uk.gov.hmrc.agentauthorisation.support.BaseISpec
 
@@ -41,7 +42,7 @@ class CancelInvitationControllerISpec extends BaseISpec {
       "return 403 INVALID_INVITATION_STATUS when ACR responds with this" in {
         givenCancelAgentInvitationStubInvalid(InvalidInvitationStatus, invitationIdITSA)
         val result = cancelInvitationItsaApi(authorisedAsValidAgent(requestITSA, arn.value)).futureValue
-        result shouldBe InvalidInvitationStatus.toResult
+        result shouldBe InvalidInvitationStatus.toResult(using requestITSA)
       }
 
       "return 403 NOT_AN_AGENT when the logged in user does not have an affinity group of Agent" in {
@@ -65,7 +66,7 @@ class CancelInvitationControllerISpec extends BaseISpec {
           """.stripMargin
         )
         val result = cancelInvitationItsaApi(requestITSA).futureValue
-        result shouldBe NotAnAgent.toResult
+        result shouldBe NotAnAgent.toResult(using requestITSA)
       }
 
       "return 403 AGENT_NOT_SUBSCRIBED when the logged in user does not have HMRC_AS_AGENT enrolment" in {
@@ -90,24 +91,24 @@ class CancelInvitationControllerISpec extends BaseISpec {
         )
         val result = cancelInvitationItsaApi(requestITSA).futureValue
 
-        result shouldBe AgentNotSubscribed.toResult
+        result shouldBe AgentNotSubscribed.toResult(using requestITSA)
       }
 
       "return 403 NO_PERMISSION_ON_AGENCY when the arn given does not match the logged in user" in {
         val result = cancelInvitationItsaApi(authorisedAsValidAgent(requestITSA, arn2.value)).futureValue
-        result shouldBe NoPermissionOnAgency.toResult
+        result shouldBe NoPermissionOnAgency.toResult(using requestITSA)
       }
 
       "return 403 NO_PERMISSION_ON_AGENCY when ACR reports arn doesn't match that inside invitation" in {
         givenCancelAgentInvitationStubInvalid(NoPermissionOnAgency, invitationIdITSA)
         val result = cancelInvitationItsaApi(authorisedAsValidAgent(requestITSA, arn.value)).futureValue
-        result shouldBe NoPermissionOnAgency.toResult
+        result shouldBe NoPermissionOnAgency.toResult(using requestITSA)
       }
 
       "return 404 INVITATION_NOT_FOUND when the id does not match a stored invitation" in {
         givenCancelAgentInvitationStubInvalid(InvitationNotFound, invitationIdITSA)
         val result = cancelInvitationItsaApi(authorisedAsValidAgent(requestITSA, arn.value)).futureValue
-        result shouldBe InvitationNotFound.toResult
+        result shouldBe InvitationNotFound.toResult(using requestITSA)
       }
 
     }

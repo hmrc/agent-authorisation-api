@@ -45,7 +45,7 @@ class CancelInvitationController @Inject() (
         .map {
           case Right(_) => NoContent
           case Left(errorResponse: ApiErrorResponse) =>
-            errorResponse.toResult
+            errorResponse.toResult(using request)
         }
         .recoverWith { case e =>
           Logger(getClass).warn(s"Invitation Cancellation Failed: ${e.getMessage}")
@@ -63,6 +63,6 @@ class CancelInvitationController @Inject() (
   ): Future[Result] =
     cancelInvitationByIdV3Service.cancelInvitation(invitationId)(using request).map:
       case Right(())    => NoContent
-      case Left(error) => error.toResult
+      case Left(error) => error.toResult(using request)
 
 }

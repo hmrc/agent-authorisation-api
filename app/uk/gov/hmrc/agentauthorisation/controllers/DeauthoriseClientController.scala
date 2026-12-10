@@ -44,14 +44,14 @@ class DeauthoriseClientController @Inject() (
       validatedPayload match
         case Left(errorResponse) =>
           Logger(getClass).warn(s"Payload failed validation: $errorResponse")
-          Future.successful(errorResponse.toResult)
+          Future.successful(errorResponse.toResult(using request))
 
         case Right(payload) =>
           deleteRelationshipService
             .deleteRelationship(request.arn, payload)(using request)
             .map:
               case Right(_)            => NoContent
-              case Left(errorResponse) => errorResponse.toResult
+              case Left(errorResponse) => errorResponse.toResult(using request)
 
   def deauthoriseRelationshipV3(givenArn: Arn, clientId: ApiClientId, service: ApiService): Action[AnyContent] =
     versionedAgentAction.v3Only(givenArn): request =>
@@ -59,4 +59,4 @@ class DeauthoriseClientController @Inject() (
         .removeAuthorisation(givenArn, service, clientId)(using request)
         .map:
           case Right(_)            => NoContent
-          case Left(errorResponse) => errorResponse.toResult
+          case Left(errorResponse) => errorResponse.toResult(using request)

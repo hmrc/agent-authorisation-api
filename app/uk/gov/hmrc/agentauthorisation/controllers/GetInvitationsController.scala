@@ -60,7 +60,7 @@ class GetInvitationsController @Inject() (
         case Right(invitationDetails) =>
           Ok(toJson(invitationDetails)(using SingleInvitationDetails.apiWrites(request.arn, appConfig.acrfExternalUrl)))
         case Left(errorResponse: ApiErrorResponse) =>
-          errorResponse.toResult
+          errorResponse.toResult(using request)
       }
 
   private def getInvitationV3(
@@ -68,7 +68,7 @@ class GetInvitationsController @Inject() (
   )(request: AuthorisedAgentRequest[AnyContent]): Future[Result] =
     getInvitationByIdV3Service.getInvitation(request.arn, invitationId)(using request).map:
       case Right(invitation) => Ok(toJson(invitation))
-      case Left(error)       => error.toResult
+      case Left(error)       => error.toResult(using request)
 
   def getInvitationsApi(givenArn: Arn): Action[AnyContent] =
     versionedAgentAction(givenArn)(getInvitationsV1V2, getInvitationsV3)
@@ -82,11 +82,11 @@ class GetInvitationsController @Inject() (
         case Right(invitationDetails) =>
           Ok(toJson(invitationDetails)(using AllInvitationDetails.apiWrites(request.arn, appConfig.acrfExternalUrl)))
         case Left(errorResponse: ApiErrorResponse) =>
-          errorResponse.toResult
+          errorResponse.toResult(using request)
       }
 
   private def getInvitationsV3(request: AuthorisedAgentRequest[AnyContent]): Future[Result] =
     getInvitationsV3Service.getInvitations(request.arn)(using request).map {
       case Right(invitations) => Ok(toJson(invitations))
-      case Left(error)        => error.toResult
+      case Left(error)        => error.toResult(using request)
     }
