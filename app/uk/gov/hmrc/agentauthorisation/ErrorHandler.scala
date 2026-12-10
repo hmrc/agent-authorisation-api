@@ -58,21 +58,21 @@ class ErrorHandler @Inject() (auditConnector: AuditConnector, httpAuditEvent: Ht
       Logger(getClass).warn(s"Client Side Error: $message from request: $request statusCode: $statusCode")
       statusCode match {
         case NOT_FOUND                                           =>
-          StandardNotFound.toResult
+          StandardNotFound.toResult(using request)
         case BAD_REQUEST if message == ErrorConstants.ArnInvalid =>
-          ArnInvalidFormat.toResult
+          ArnInvalidFormat.toResult(using request)
         case BAD_REQUEST if message == ErrorConstants.ClientIdInvalid =>
-          ClientIdInvalidFormat.toResult
+          ClientIdInvalidFormat.toResult(using request)
         case BAD_REQUEST if message == ErrorConstants.InvitationIdInvalid =>
-          InvitationIdInvalidFormat.toResult
+          InvitationIdInvalidFormat.toResult(using request)
         case BAD_REQUEST if message == ErrorConstants.ServiceUnsupported =>
-          UnsupportedService.toResult
+          UnsupportedService.toResult(using request)
         case BAD_REQUEST if isMalformedV3Json(request, message) =>
-          InvalidPayload.toResult
+          InvalidPayload.toResult(using request)
         case BAD_REQUEST  =>
-          StandardBadRequest.toResult
+          StandardBadRequest.toResult(using request)
         case UNAUTHORIZED =>
-          StandardUnauthorised.toResult
+          StandardUnauthorised.toResult(using request)
         case _            =>
           auditedError
       }
@@ -86,6 +86,6 @@ class ErrorHandler @Inject() (auditConnector: AuditConnector, httpAuditEvent: Ht
       .onServerError(request, exception)
       .map { _ =>
         Logger(getClass).warn(s"Server Side Error: $exception from request: ${piiSafeRequest(request)}")
-        StandardInternalServerError.toResult
+        StandardInternalServerError.toResult(using request)
       }
 }

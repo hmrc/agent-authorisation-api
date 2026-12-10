@@ -48,16 +48,16 @@ class CheckRelationshipController @Inject() (
         .fold(
           errorResponse => {
             Logger(getClass).warn(s"Payload failed validation: $errorResponse")
-            Future.successful(errorResponse.toResult)
+            Future.successful(errorResponse.toResult(using request))
           },
           clientAccessData =>
             checkRelationshipService.checkRelationship(request.arn, clientAccessData)(using request).map {
               case Right(false) =>
-                RelationshipNotFound.toResult
+                RelationshipNotFound.toResult(using request)
               case Right(true) =>
                 NoContent
               case Left(errorResponse: ApiErrorResponse) =>
-                errorResponse.toResult
+                errorResponse.toResult(using request)
             }
         )
     }
@@ -69,10 +69,10 @@ class CheckRelationshipController @Inject() (
   ): Action[AnyContent] =
     versionedAgentAction.v3OnlyWithUserId(givenArn): request =>
       ApiClientId.from(clientId).toRight(ClientIdInvalidFormat).flatMap(ApiServiceClient.from(service, _)) match
-        case Left(error) => Future.successful(error.toResult)
+        case Left(error) => Future.successful(error.toResult(using request))
         case Right(serviceClient) =>
           checkRelationshipV3Service
             .checkRelationship(request.arn, request.userId, serviceClient)(using request)
             .map:
-              case Left(error)     => error.toResult
+              case Left(error)     => error.toResult(using request)
               case Right(response) => Ok(Json.toJson(response))

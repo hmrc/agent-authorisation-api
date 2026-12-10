@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.agentauthorisation.auth
 
-import play.api.mvc.Results._
+import play.api.mvc.Results.*
 import play.api.mvc.{AnyContentAsEmpty, Result}
 import play.api.test.FakeRequest
 import uk.gov.hmrc.agentauthorisation.models.{AgentNotSubscribed, NotAnAgent}
@@ -42,7 +42,7 @@ class AuthActionsISpec extends BaseISpec {
         Future.successful(Ok(arn.value))
       }.futureValue
   }
-
+  import TestController.given
   "withAuthorisedAsAgent" should {
 
     "call body with arn and isAllowlisted flag when valid agent" in {

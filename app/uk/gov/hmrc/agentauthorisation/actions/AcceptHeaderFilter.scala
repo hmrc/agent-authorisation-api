@@ -62,7 +62,7 @@ class AcceptHeaderFilter @Inject() (appConfig: AppConfig)(using materializer: Ma
       }
 
     errorMessage match {
-      case Some(e) => Future.successful(e.toResult)
+      case Some(e) => Future.successful(e.toResult(using rh))
       case _       => f(rh)
     }
   }
